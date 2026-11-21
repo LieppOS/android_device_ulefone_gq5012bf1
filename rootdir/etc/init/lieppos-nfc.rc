@@ -10,3 +10,11 @@
 # cost is negligible.
 on post-fs-data
     restorecon_recursive --force /data/nfc
+
+# Embedded NFC tag (NFCEE 0x10 / FIX-002 bridge). The NFC stack reads the gate when
+# it initialises, so a change applies after the next restart.
+on property:persist.sys.lieppos.nfc_embedded_tag=1
+    setprop nfc.lieppos.st21_t4t_compat true
+
+on property:persist.sys.lieppos.nfc_embedded_tag=0
+    setprop nfc.lieppos.st21_t4t_compat false

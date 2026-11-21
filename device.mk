@@ -291,15 +291,28 @@ endif
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/init/lieppos-nfc.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/lieppos-nfc.rc
 
-# Full NCI snoop + NFC/vendor HAL debug logging on userdebug only (FIX-004).
+# Full NCI snoop + NFC stack debug logging on userdebug only (FIX-004).
 # Full snoop keeps APDU/NDEF payloads in dumpsys nfc and bugreports. These are
 # persist.* defaults: a value set with setprop survives and wins.
+# persist.nfc.vendor_debug_enabled is deliberately NOT set: it makes the ST HAL
+# force firmware debug traces on, which undoes FIX-007 below.
 ifeq ($(TARGET_BUILD_VARIANT),userdebug)
 PRODUCT_SYSTEM_PROPERTIES += \
     persist.nfc.snoop_log_mode=full \
-    persist.nfc.debug_enabled=true \
-    persist.nfc.vendor_debug_enabled=true
+    persist.nfc.debug_enabled=true
 endif
+
+# Embedded NFC tag (controller Type 4, NFCEE 0x10): OFF by default. The user switch
+# (ArmorParts, Settings > Connected devices) follows separately. The vendor conf enables NFCEE 0x10;
+# lieppos-nfc.rc maps the switch to the FIX-002 bridge gate
+# nfc.lieppos.st21_t4t_compat at boot. Readers can write the tag (the CC cannot be
+# made read-only on this controller; ROM-FIX "T4T RF read-only").
+PRODUCT_SYSTEM_PROPERTIES += \
+    persist.sys.lieppos.nfc_embedded_tag=0
+
+# ST HAL config: stock with firmware debug traces off (FIX-007).
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/nfc/libnfc-hal-st.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-hal-st.conf
 
 # Disabled-default NFC Lab app/profile; normal NFC and firmware stay unchanged.
 $(call inherit-product, $(DEVICE_PATH)/nfc-lab/nfc-lab.mk)
