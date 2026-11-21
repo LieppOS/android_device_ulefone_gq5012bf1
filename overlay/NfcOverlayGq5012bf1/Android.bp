@@ -1,0 +1,10 @@
+//
+// NFC (com.android.nfc, NFC Nci APEX) resource overlay for Ulefone GQ5012BF1.
+// system_ext: gets the "system" overlayable policy and stays inside the
+// slot-B system/system_ext/vbmeta_system flash set.
+//
+
+runtime_resource_overlay {
+    name: "NfcOverlayGq5012bf1",
+    system_ext_specific: true,
+}

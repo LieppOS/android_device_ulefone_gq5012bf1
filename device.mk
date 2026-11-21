@@ -93,6 +93,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     SettingsOverlayGq5012bf1
 
+# NFC: offer Secure NFC ("Require device unlock for NFC"), off by default
+PRODUCT_PACKAGES += \
+    NfcOverlayGq5012bf1
+
 # Front RGB notification/battery LED (AW2013 via the MediaTek lights HAL)
 PRODUCT_PACKAGES += \
     FrameworksResOverlayGq5012bf1 \

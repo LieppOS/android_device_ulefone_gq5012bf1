@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: Apache-2.0
+    Evidence: research hardware/nfc/st21nfc-current-findings.md (2026-11-20).
+-->
+<resources>
+    <!-- Offer "Require device unlock for NFC" (Secure NFC). Off by default; the
+         user turns it on in Settings. Tested on ST21NFC: when enabled, routes
+         move to power state 0x01 and a locked phone stops answering readers.
+         Turning it off needs an unlocked device (platform rule). -->
+    <bool name="enable_secure_nfc_support">true</bool>
+</resources>
