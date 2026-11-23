@@ -16,8 +16,13 @@
                screen, +127 with colour inversion (~150-300 for full white).
                65 = mixed content (average linear brightness ~0.3).
   gps.on       21.5: tracking with fix, 3 cycles
-  wifi         idle 2, scan 25, download +91; controller rx/tx 215 scaled to the
-               chip's own reported airtime during that download
+  wifi         idle 2, scan 25, download +91 (wifi.active, used only without
+               controller counters). controller rx 810 / tx 730: effective values
+               fitted (2026-11-23, pm10) to 8 rate-limited transfers (300 KB/s and
+               2 MB/s, down and up: +15..+54 mA over connected idle) against the
+               chip's own WifiActivityEnergyInfo rx/tx airtime; fit within 14 mA.
+               They are large because that airtime is a small fraction of the
+               time the radio and host bus actually stay busy.
   modem        fitted to 5 rate-limited transfers using the modem's own
                ModemActivityInfo counters (excess over idle rates); fit within
                2 %: rx 32, tx L2-3 124, tx L4 148, idle 8 (tail test ~10).
@@ -30,9 +35,11 @@
   video        11.7: 1080p H.264 hardware decode at real time
   camera.avg   200: rear camera 1080p preview (front camera: 54)
   camera.flashlight  87.7: torch
-  bluetooth    on, LE scan and LE advertising all within 0-3 of off (below the
-               gauge's noise): controller idle 1. RX/TX with a connected device
-               not measured (no device available) - left out rather than guessed.
+  bluetooth    LE scan and LE advertising within 0-3 of BT on. Classic link to a
+               paired PC (2026-11-23, pm10): BT on/connected idle about +10 over off
+               -> controller idle 10. RFCOMM at full rate: RX +8, TX +38; at 20 KB/s
+               +0..+17. The MediaTek controller reports ~0 rx/tx time even at full
+               throughput, so controller.rx/tx cannot carry this and are left out.
   NOT PRESENT: ambient display (always-on display does not activate on this
   build, verified), radio.active (call power - needs a real phone call).
 -->
@@ -70,8 +77,8 @@
     <item name="wifi.scan">25</item>
     <item name="wifi.active">91</item>
     <item name="wifi.controller.idle">2</item>
-    <item name="wifi.controller.rx">215</item>
-    <item name="wifi.controller.tx">215</item>
+    <item name="wifi.controller.rx">810</item>
+    <item name="wifi.controller.tx">730</item>
 
     <item name="radio.scanning">27.6</item>
 
@@ -94,7 +101,7 @@
     <item name="camera.flashlight">87.7</item>
 
     <item name="bluetooth.on">1</item>
-    <item name="bluetooth.controller.idle">1</item>
+    <item name="bluetooth.controller.idle">10</item>
 
     <array name="memory.bandwidths">
         <value>22.7</value>
