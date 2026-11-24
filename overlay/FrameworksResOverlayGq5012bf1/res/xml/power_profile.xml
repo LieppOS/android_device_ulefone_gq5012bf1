@@ -3,8 +3,11 @@
   Power profile for the Ulefone Armor 29 Pro (GQ5012BF1, MT6878).
   Every value below was measured on this phone (2026-11-15/16) from the
   sh366003 fuel gauge; nothing is copied from the vendor placeholder.
-  Units: mA, single-cell equivalent (~3.85 V) = the units Android uses for
-  capacity on this phone. Method: battery current with the charger power path
+  Units: mA of battery current at the 2S pack (~7.7 V; the gauge's own
+  reading, cross-checked 2026-11-23 against the MT6375 ADC: 337 mA at
+  3.83 V on the charger side = 173 mA at 7.61 V), the same units as
+  battery.capacity and as BatteryStats' conversion of the driver energy
+  counters (pack voltage). Method: battery current with the charger power path
   off (USB connected), 24-200 samples per point, medians; CPU pinned to known
   frequencies and its share (from /proc/stat x measured core power) subtracted
   where hardware was exercised. Raw logs: build/btf-kernel/power-measurements.

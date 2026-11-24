@@ -1,0 +1,29 @@
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -492,6 +492,10 @@
+     <string name="status_bar_battery_percentage_text_inside">Inside the icon</string>
+     <string name="status_bar_battery_percentage_text_next">Next to the icon</string>
+ 
++    <!-- Status bar - Battery current (LieppOS) -->
++    <string name="status_bar_battery_current_title">Battery current</string>
++    <string name="status_bar_battery_current_summary">Show the current flowing in (+) or out (\u2212) of the battery next to the icon</string>
++
+     <!-- Status bar - Brightness -->
+     <string name="status_bar_brightness_category">Brightness</string>
+     <string name="status_bar_brightness_slider_title">Brightness slider</string>
+--- a/res/xml/status_bar_settings.xml
++++ b/res/xml/status_bar_settings.xml
+@@ -93,6 +93,13 @@
+             android:defaultValue="0"
+             app:useSimpleSummaryProvider="true" />
+ 
++        <!-- LieppOS: read by SystemUI BatteryCurrent.kt -->
++        <lineageos.preference.SecureSettingSwitchPreference
++            android:key="lieppos_status_bar_battery_current"
++            android:title="@string/status_bar_battery_current_title"
++            android:summary="@string/status_bar_battery_current_summary"
++            android:defaultValue="true" />
++
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
