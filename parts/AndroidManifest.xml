@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- LightApi: keeps strobe timing running with the screen off. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- F1Flashlight: haptic confirmation of the F1 + chop toggle. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".ArmorApp"

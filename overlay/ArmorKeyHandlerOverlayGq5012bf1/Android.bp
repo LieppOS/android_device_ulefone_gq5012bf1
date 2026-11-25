@@ -1,0 +1,10 @@
+//
+// lineage-sdk overlay that loads the ArmorParts F1 key handler into
+// PhoneWindowManager. system_ext, so it stays inside the slot-B
+// system/system_ext/vbmeta_system flash set.
+//
+
+runtime_resource_overlay {
+    name: "ArmorKeyHandlerOverlayGq5012bf1",
+    system_ext_specific: true,
+}

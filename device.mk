@@ -134,9 +134,13 @@ PRODUCT_SYSTEM_PROPERTIES += \
     ro.lieppos.usb_device_allowlist=com.energy.tc2c:3474:4321
 
 # Quick Settings tiles: super flashlight (off/lowest/max), red light, blue light (parts/).
-# F1/F2 are deliberately left unbound (free for apps such as Key Mapper).
+# F1/F2 stay free for apps such as Key Mapper: the F1 key handler only observes
+# F1 (never consumes it) so that holding F1 and chopping once toggles the super
+# flashlight, screen on or off (parts/F1-FLASHLIGHT.md).
 PRODUCT_PACKAGES += \
-    ArmorPartsGq5012bf1
+    ArmorPartsGq5012bf1 \
+    ArmorKeyHandlerGq5012bf1 \
+    ArmorKeyHandlerOverlayGq5012bf1
 
 # Battery saver CPU cap: ArmorParts sets sys.lieppos.powersave, this rc caps
 # the big cluster (the stock MediaTek power HAL has no low-power scenario).

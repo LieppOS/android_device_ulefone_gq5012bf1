@@ -1,0 +1,17 @@
+//
+// F1 key bridge for ArmorParts, loaded into system_server through
+// config_deviceKeyHandlerLibs (overlay/ArmorKeyHandlerOverlayGq5012bf1).
+//
+
+java_library {
+    name: "ArmorKeyHandlerGq5012bf1",
+    srcs: ["src/**/*.java"],
+    libs: ["framework"],
+    installable: true,
+    system_ext_specific: true,
+    // Loaded by a PathClassLoader inside system_server; preopt would use a
+    // different class loader context, so skip it.
+    dex_preopt: {
+        enabled: false,
+    },
+}

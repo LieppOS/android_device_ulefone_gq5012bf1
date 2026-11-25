@@ -15,6 +15,7 @@ public class ArmorApp extends Application {
         ThermalGuard.start(this);
         UsmartNotifier.start(this);
         LightApi.start(this);
+        F1Flashlight.start(this);
         PowerSaveCap.start(this);
         ChargeLimit.start(this);
         GloveMode.restore(this);

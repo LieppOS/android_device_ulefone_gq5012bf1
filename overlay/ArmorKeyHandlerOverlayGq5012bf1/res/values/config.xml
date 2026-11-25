@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- F1 press/release -> ArmorParts (hold F1 + chop toggles the super flashlight). -->
+    <string-array name="config_deviceKeyHandlerLibs" translatable="false">
+        <item>/system_ext/framework/ArmorKeyHandlerGq5012bf1.jar</item>
+    </string-array>
+    <string-array name="config_deviceKeyHandlerClasses" translatable="false">
+        <item>org.lieppos.armorparts.keyhandler.KeyHandler</item>
+    </string-array>
+</resources>
