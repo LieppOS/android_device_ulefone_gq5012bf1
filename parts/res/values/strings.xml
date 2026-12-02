@@ -15,23 +15,15 @@
 
     <!-- Settings > Location > Location services > Precision GNSS -->
     <string name="precision_gnss_title">Precision GNSS</string>
-    <string name="precision_gnss_switch">15-minute full tracking</string>
-    <string name="precision_gnss_request_status">Session request</string>
-    <string name="precision_gnss_off">Off — 15-minute sessions</string>
-    <string name="precision_gnss_active">Full tracking requested</string>
-    <string name="precision_gnss_remaining">%1$d min left — full tracking requested</string>
-    <string name="precision_gnss_stopping">Stopping the GNSS request…</string>
-    <string name="precision_gnss_expired">Off — session expired</string>
-    <string name="precision_gnss_location_off">Off — turn Location on first</string>
-    <string name="precision_gnss_permission_missing">Off — precise location permission unavailable</string>
-    <string name="precision_gnss_notifications_off">Off — allow notifications before starting</string>
-    <string name="precision_gnss_alarm_unavailable">Off — automatic expiry unavailable</string>
-    <string name="precision_gnss_unsupported">Off — GNSS measurements unavailable</string>
-    <string name="precision_gnss_failed">Could not start the bounded GNSS request</string>
-    <string name="precision_gnss_stop">Stop</string>
-    <string name="precision_gnss_notification">Full tracking requested. Stops automatically; may use more power.</string>
-    <string name="precision_gnss_channel_description">Visible status and Stop control during a timed full-tracking request</string>
-    <string name="precision_gnss_note">Requests full GNSS tracking for up to 15 minutes. This can keep the receiver active and use more power, even after leaving navigation. Supported bands may track more consistently, but improved accuracy is not guaranteed. Stop at any time using the switch, tile or notification. It stops when Location is disabled and never resumes after a reboot. No coordinates, NMEA or raw measurements are recorded.</string>
+    <string name="precision_gnss_switch">Full tracking during navigation</string>
+    <string name="precision_gnss_request_status">Status</string>
+    <string name="precision_gnss_off">Off</string>
+    <string name="precision_gnss_waiting">Automatic — waiting for an app to use GPS</string>
+    <string name="precision_gnss_active">Active — an app is using GPS</string>
+    <string name="precision_gnss_location_off">Automatic — Location is off</string>
+    <string name="precision_gnss_failed">Automatic — full tracking unavailable</string>
+    <string name="precision_gnss_save_failed">Could not save the Precision GNSS setting</string>
+    <string name="precision_gnss_note">When on, full GNSS tracking is requested only while an app such as navigation asks for GPS fixes every 10 seconds or faster. It is released about 10 seconds after that app stops. Slower background location requests keep normal power saving. Full tracking disables receiver duty cycling, so navigation uses more power; supported bands may track more consistently, but improved accuracy is not guaranteed. If navigation is already running when you turn this on, it takes effect the next time the app changes its GPS request. No coordinates, NMEA or raw measurements are recorded.</string>
 
     <!-- Settings > Display > Glove sensitivity -->
     <string name="glove_mode_title">Glove sensitivity</string>

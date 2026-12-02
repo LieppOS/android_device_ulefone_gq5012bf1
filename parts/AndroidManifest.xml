@@ -14,11 +14,12 @@
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
     <!-- UsmartNotifier: notification while a uSmart accessory is attached. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Precision GNSS: explicit, timed location FGS; never enabled at startup. -->
+    <!-- Precision GNSS: full-tracking measurement request while other apps use GPS;
+         watches the merged GPS provider request (LOCATION_HARDWARE + INTERACT_ACROSS_USERS). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.LOCATION_HARDWARE" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" />
     <!-- LightApi: keeps strobe timing running with the screen off. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- F1Flashlight: haptic confirmation of the F1 + chop toggle. -->
@@ -68,10 +69,6 @@
                 android:value="true" />
         </service>
 
-        <service
-            android:name=".PrecisionGnssService"
-            android:foregroundServiceType="location"
-            android:exported="false" />
         <service
             android:name=".PrecisionGnssSettingsService"
             android:permission="android.permission.BIND_LOCATION_PROVIDER"

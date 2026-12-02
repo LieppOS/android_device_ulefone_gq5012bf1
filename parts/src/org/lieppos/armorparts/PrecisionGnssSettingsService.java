@@ -3,12 +3,9 @@ package org.lieppos.armorparts;
 
 import android.location.SettingInjectorService;
 
-/** Location > Location services summary only. Reading it never starts GNSS. */
+/** Location > Location services summary only. Reading it never changes GNSS. */
 public final class PrecisionGnssSettingsService extends SettingInjectorService {
     public PrecisionGnssSettingsService() { super("PrecisionGnssSettings"); }
-    @Override protected String onGetSummary() { return PrecisionGnssService.summary(this); }
-    @Override protected boolean onGetEnabled() {
-        return PrecisionGnssService.snapshot.requested() || (PrecisionGnssService.readyToStart()
-                && PrecisionGnssService.locationEnabled(this));
-    }
+    @Override protected String onGetSummary() { return PrecisionGnss.summary(this); }
+    @Override protected boolean onGetEnabled() { return true; }
 }
