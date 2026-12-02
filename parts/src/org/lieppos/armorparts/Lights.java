@@ -141,6 +141,20 @@ final class Lights {
         return flashlightState() != OFF;
     }
 
+    /**
+     * Exactly the lowest steady level (what F1 + chop sets). {@link #flashlightState}
+     * reports every dim level as LOW, which is too coarse to tell whether the user has
+     * changed the level since.
+     */
+    static boolean flashlightAtLowest() {
+        if (!"OFF".equals(read(MODE))) return false;
+        try {
+            return Integer.parseInt(read(BRIGHTNESS)) == 100 - LEVEL_LOW;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     /** Stock super-flashlight patterns of the driver: 4 blink (50/50 ms), 5 SOS. */
     static void flashlightModeNow(int mode) {
         write(BRIGHTNESS, "0");

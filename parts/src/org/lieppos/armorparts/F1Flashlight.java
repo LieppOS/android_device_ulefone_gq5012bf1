@@ -101,11 +101,13 @@ final class F1Flashlight implements SensorEventListener {
     public void onSensorChanged(SensorEvent e) {
         if (!mHeld) return;
         if (mDetector.sample(e.timestamp, e.values[0], e.values[1], e.values[2])) {
-            boolean on = LightApi.toggleFlashlightFromGesture();
-            if (mVibrator != null) {
-                mVibrator.vibrate(VibrationEffect.createPredefined(on
-                        ? VibrationEffect.EFFECT_HEAVY_CLICK : VibrationEffect.EFFECT_DOUBLE_CLICK));
-            }
+            LightApi.toggleFlashlightFromGesture(on -> {
+                if (mVibrator != null) {
+                    mVibrator.vibrate(VibrationEffect.createPredefined(on
+                            ? VibrationEffect.EFFECT_HEAVY_CLICK
+                            : VibrationEffect.EFFECT_DOUBLE_CLICK));
+                }
+            });
         }
     }
 

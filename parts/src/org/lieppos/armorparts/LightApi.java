@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 
 final class LightApi {
     static final String ACTION = "org.lieppos.armorparts.action.LIGHT";
@@ -195,15 +196,17 @@ final class LightApi {
                 || m.equals("RED_BLUE_FLASH");
     }
 
-    /** Toggle on the same worker as automation so a white strobe cannot resume afterward. */
     /**
      * F1 + chop: lowest level on, or off. A gesture-lit light switches itself off after
      * {@link #GESTURE_AUTO_OFF_MS} unless its level was changed meanwhile.
-     * @return true if the light is being turned on.
+     * Decided on the automation worker, so a running white strobe (even in its dark
+     * phase) counts as on and is stopped rather than replaced by a steady light.
+     * @param done receives true if the light was turned on; called on the worker.
      */
-    static boolean toggleFlashlightFromGesture() {
-        boolean on = !Lights.flashlightOn();
+    static void toggleFlashlightFromGesture(Consumer<Boolean> done) {
+        if (sH == null) return;
         sH.post(() -> {
+            boolean on = !(sRunning.contains(WHITE) || Lights.flashlightOn());
             stopFor(WHITE);
             set(WHITE, on ? 1 : 0);
             sAlarms.cancel(AUTO_OFF);
@@ -212,15 +215,15 @@ final class LightApi {
                         SystemClock.elapsedRealtime() + GESTURE_AUTO_OFF_MS,
                         TAG + ":autoOff", sH::post, AUTO_OFF);
             }
+            done.accept(on);
         });
-        return on;
     }
 
     static final long GESTURE_AUTO_OFF_MS = 15 * 60_000L;
 
     private static final AlarmManager.OnAlarmListener AUTO_OFF = () -> {
         // Only the gesture's level: leave a light the user has since set otherwise.
-        if (!sRunning.contains(WHITE) && Lights.flashlightState() == Lights.LOW) {
+        if (!sRunning.contains(WHITE) && Lights.flashlightAtLowest()) {
             Log.i(TAG, "gesture flashlight auto-off");
             set(WHITE, 0);
         }
