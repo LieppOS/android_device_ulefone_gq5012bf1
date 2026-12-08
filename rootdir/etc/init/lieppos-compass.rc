@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Compass calibration guard (ArmorParts CompassGuard, parts/COMPASS-GUARD.md).
+# The MediaTek sensors HAL reads the magnetometer hard-iron offset from these
+# files only when it starts, so init writes the corrected offset and restarts
+# the HAL; SensorService reconnects its clients by itself.
+# sys.lieppos.mag_cali = "bx,by,bz,radius" and sys.lieppos.mag_bias = "bx,by,bz"
+# in nT (integers), set by ArmorParts (system_prop) before the trigger.
+
+on property:sys.lieppos.mag_cali_apply=1
+    write /mnt/vendor/nvcfg/sensor/mag_cali.json {\"mag_cali\":[${sys.lieppos.mag_cali},0,0]}
+    write /mnt/vendor/nvcfg/sensor/mag_bias.json {\"mag_bias\":[${sys.lieppos.mag_bias}]}
+    chown system system /mnt/vendor/nvcfg/sensor/mag_cali.json
+    chown system system /mnt/vendor/nvcfg/sensor/mag_bias.json
+    chmod 0600 /mnt/vendor/nvcfg/sensor/mag_cali.json
+    chmod 0600 /mnt/vendor/nvcfg/sensor/mag_bias.json
+    restart vendor.sensors-hal-multihal
+    setprop sys.lieppos.mag_cali_apply 0

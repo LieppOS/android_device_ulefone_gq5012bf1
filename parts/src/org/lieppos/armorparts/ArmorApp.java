@@ -4,7 +4,7 @@ import android.app.Application;
 
 /**
  * Persistent process: starts the thermal camera guard, the uSmart notifier, the light intent API
- * the battery saver CPU cap and the charge limit at boot.
+ * the battery saver CPU cap, the charge limit and the compass calibration guard at boot.
  */
 public class ArmorApp extends Application {
     @Override
@@ -19,5 +19,6 @@ public class ArmorApp extends Application {
         PowerSaveCap.start(this);
         ChargeLimit.start(this);
         GloveMode.restore(this);
+        CompassGuard.start(this);
     }
 }

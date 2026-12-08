@@ -152,6 +152,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/init/lieppos-chargelimit.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/lieppos-chargelimit.rc
 
+# Compass calibration guard (ArmorParts CompassGuard): this rc writes a
+# corrected magnetometer offset to mag_cali.json and restarts the sensors HAL.
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/rootdir/etc/init/lieppos-compass.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/lieppos-compass.rc
+
 # FM radio: RevampedFMRadio (fmradio/, iusmac mtk v3.1.3) on the stock
 # fmradio_drv_connac2x driver, stock FM firmware and the stock MediaTek audio HAL.
 # Replaces the stock YftFmRadio, whose libyftfmjni.so is not in the vendor payload.
