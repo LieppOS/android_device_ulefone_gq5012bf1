@@ -85,6 +85,29 @@ PRODUCT_PACKAGES += \
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.camera.drop_high_speed_video_sizes=0:3840x2160
 
+# Bluetooth profiles. Since Android 13 the Bluetooth stack only starts the
+# profiles whose bluetooth.profile.*.enabled property is true. Stock sets the
+# classic ones in its system build.prop, which we replace; the vendor build.prop
+# only covers LE Audio (BAP/CSIP/MCP/CCP/VCP) and SAP. Without these, A2DP,
+# AVRCP and HFP are off, so speakers and headsets fail to connect or play no
+# media. The class of device (phone) is also stock's: some accessories refuse
+# a device that reports none.
+PRODUCT_SYSTEM_PROPERTIES += \
+    bluetooth.device.class_of_device=90,2,12 \
+    bluetooth.profile.a2dp.source.enabled=true \
+    bluetooth.profile.asha.central.enabled=true \
+    bluetooth.profile.avrcp.target.enabled=true \
+    bluetooth.profile.bas.client.enabled=true \
+    bluetooth.profile.gatt.enabled=true \
+    bluetooth.profile.hfp.ag.enabled=true \
+    bluetooth.profile.hid.device.enabled=true \
+    bluetooth.profile.hid.host.enabled=true \
+    bluetooth.profile.map.server.enabled=true \
+    bluetooth.profile.opp.enabled=true \
+    bluetooth.profile.pan.nap.enabled=true \
+    bluetooth.profile.pan.panu.enabled=true \
+    bluetooth.profile.pbap.server.enabled=true
+
 # DRM
 PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey
