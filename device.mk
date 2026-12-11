@@ -108,6 +108,14 @@ PRODUCT_SYSTEM_PROPERTIES += \
     bluetooth.profile.pan.panu.enabled=true \
     bluetooth.profile.pbap.server.enabled=true
 
+# The stock mapper (vendor/lib64/hw/mt6878/mapper.mediatek.so) logs "Failed to get
+# metadata. Mapper error: 7" (UNSUPPORTED) under the default tag "surfaceflinger"
+# for each metadata query it doesn't implement: about 39 lines/s with the screen on,
+# which rotates the main log buffer in minutes. Nothing else logs under that tag
+# (SurfaceFlinger's own tags differ), so silence it.
+PRODUCT_SYSTEM_PROPERTIES += \
+    log.tag.surfaceflinger=S
+
 # DRM
 PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey
