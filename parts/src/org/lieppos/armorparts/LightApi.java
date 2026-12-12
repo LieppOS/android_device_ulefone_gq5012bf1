@@ -39,6 +39,8 @@ final class LightApi {
     private static AlarmManager sAlarms;
     private static PowerManager.WakeLock sWake;
     private static final Set<String> sRunning = new HashSet<>();
+    /** A timed police sequence is running (mirrors sRunning for other threads). */
+    private static volatile boolean sPoliceSeq;
 
     private LightApi() {}
 
@@ -152,6 +154,25 @@ final class LightApi {
         }
     }
 
+    /** Long-press on the red/blue tile: the driver's police pattern on, or red/blue off. */
+    static void togglePolice() {
+        if (sH != null) sH.post(() -> police(100, true, 0, 0, 0));
+    }
+
+    /** Tap on the red/blue tile while police runs: stop it, red and blue off. */
+    static void stopPolice() {
+        if (sH != null) sH.post(() -> {
+            stopFor(POLICE);
+            set(RED, 0);
+            set(BLUE, 0);
+        });
+    }
+
+    /** Police running: the driver's pattern or a timed sequence. Any thread. */
+    static boolean policeOn() {
+        return sPoliceSeq || "RED_BLUE_FLASH".equals(Lights.ledMode());
+    }
+
     /** Red/blue alternating: on_ms per colour, off_ms dark gap (default 0). */
     private static void police(int level, boolean toggle, int onMs, int offMs, int cycles) {
         boolean wasRunning = sRunning.contains(POLICE)
@@ -261,12 +282,14 @@ final class LightApi {
 
     private static void stop(String key) {
         if (sRunning.remove(key)) sH.removeCallbacksAndMessages(key);
+        sPoliceSeq = sRunning.contains(POLICE);
         if (sRunning.isEmpty() && sWake.isHeld()) sWake.release();
     }
 
     /** Plays phases on a fixed timeline (no drift); cycles 0 = until stopped. */
     private static void run(String key, List<Phase> phases, int cycles, Runnable finish) {
         sRunning.add(key);
+        sPoliceSeq = sRunning.contains(POLICE);
         if (!sWake.isHeld()) sWake.acquire();
         final long[] next = { SystemClock.uptimeMillis() };
         final int[] idx = { 0 };

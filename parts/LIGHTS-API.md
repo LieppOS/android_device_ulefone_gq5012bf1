@@ -36,6 +36,9 @@ Notes:
 - `white` brightness maps onto the driver's 94 steps, `red`/`blue` onto
   hardware PWM with 40 steps; `100` is full on.
 - `police` without `on_ms` runs the driver's own 40 ms red/blue pattern.
+  Long-press on the Red or Blue light tile toggles the same pattern
+  (TileLongPressActivity); while it runs both tiles show Police, and a tap on
+  either ends it with both lights off.
 - `mode=blink` is the driver's 50 ms/50 ms blink, `mode=sos` its SOS signal,
   `mode=flash` its 40 ms single-colour flash.
 - Strobes keep a fixed timeline, also with the screen off (partial wake lock
