@@ -11,6 +11,17 @@
          4096x2304@60 scaled down, full field of view). Measured 59.5 fps sensor
          and encoder output at 1080p. 4K60 is not offered: the ISP delivers only
          ~38 fps at 4096x2304 (tools/ulefone/gq5012bf1/encoder-bench). -->
+    <!-- No zero shutter lag on the 50 MP S5KJN1 cameras: 1 (front) and 2 (rear
+         ultrawide). ZSL keeps an 8192x6144 YUV stream running beside the preview;
+         the HAL produces it from the 4080x3072 binned sensor mode for every frame
+         and the preview fell to 10 fps (measured, front, 180 lux: sensor 25 fps,
+         preview 10.7 fps with ZSL, 24.9 fps without). Camera 0 (IMX989, max
+         4096x3072) keeps ZSL. -->
+    <string-array name="config_zslDisabledCameraIds" translatable="false">
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
     <string-array name="config_additionalVideoConfigurations" translatable="false">
         <item>0</item> <item>hd|fhd</item> <item>60</item>
     </string-array>

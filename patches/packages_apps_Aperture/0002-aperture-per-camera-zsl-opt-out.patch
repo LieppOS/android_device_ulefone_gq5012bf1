@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ArnoldasMk <arnoldas.kanobi@gmail.com>
+Date: Mon, 14 Dec 2026 15:00:00 +0200
+Subject: [PATCH] Aperture: allow devices to disable ZSL per camera
+
+config_zslDisabledCameraIds lists camera IDs on which zero shutter lag is
+never used, whatever the user setting. CameraX ZSL keeps a full-size
+YUV/PRIVATE stream running for every preview frame; when the HAL serves that
+size by upscaling or remosaicing a binned sensor mode, the preview frame rate
+collapses (GQ5012BF1 front S5KJN1: 8192x6144 ZSL stream, preview 10.7 fps
+against 24.9 fps without ZSL at the same 25 fps sensor rate).
+
+Applies on top of 0001-aperture-mediatek-hfps-60fps-video.patch.
+---
+--- a/app/src/main/res/values/config.xml
++++ b/app/src/main/res/values/config.xml
+@@ -82,6 +82,14 @@
+         <!-- No configuration by default. -->
+     </string-array>
+ 
++    <!-- List of camera IDs on which zero shutter lag must not be used, whatever the
++         user setting. CameraX ZSL keeps a full-size YUV/PRIVATE stream running for
++         every preview frame; on very high resolution sensors that the HAL serves by
++         upscaling or remosaicing each frame, this caps the preview frame rate. -->
++    <string-array name="config_zslDisabledCameraIds" translatable="false">
++        <!-- ZSL is allowed on every camera by default. -->
++    </string-array>
++
+     <!-- Whether we should use high resolution output size or not.
+          See: StreamConfigurationMap.getHighResolutionOutputSizes() for more info. -->
+     <bool name="config_enableHighResolution">true</bool>
+--- a/app/src/main/java/org/lineageos/aperture/repositories/OverlaysRepository.kt
++++ b/app/src/main/java/org/lineageos/aperture/repositories/OverlaysRepository.kt
+@@ -127,6 +127,11 @@
+     }.toMap()
+ 
+     /**
++     * @see R.array.config_zslDisabledCameraIds
++     */
++    val zslDisabledCameraIds = getStringArray(R.array.config_zslDisabledCameraIds)
++
++    /**
+      * @see R.bool.config_enableHighResolution
+      */
+     val enableHighResolution = getBoolean(R.bool.config_enableHighResolution)
+--- a/app/src/main/java/org/lineageos/aperture/models/Camera.kt
++++ b/app/src/main/java/org/lineageos/aperture/models/Camera.kt
+@@ -40,6 +40,7 @@
+     val logicalZoomRatios: SortedMap<Float, Float>,
+     additionalVideoFrameRates: Map<Quality, Map<FrameRate, Boolean>>,
+     val supportedExtensionModes: Set<Int>,
++    zslDisabled: Boolean,
+ ) {
+     /**
+      * The [androidx.camera.core.CameraSelector] for this camera.
+@@ -141,7 +142,10 @@
+         }
+     }
+ 
+-    val supportsZsl = cameraInfo.isZslSupported
++    /**
++     * Whether zero shutter lag can be used, see [OverlaysRepository.zslDisabledCameraIds].
++     */
++    val supportsZsl = cameraInfo.isZslSupported && !zslDisabled
+ 
+     /**
+      * MediaTek high frame rate video (HFPS): the largest (width, height, fps) the vendor
+@@ -341,6 +345,7 @@
+                 logicalZoomRatios,
+                 additionalVideoFrameRates,
+                 supportedExtensionModes,
++                cameraId in overlaysRepository.zslDisabledCameraIds,
+             )
+         }
+     }
