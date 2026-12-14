@@ -159,10 +159,11 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.surface_flinger.set_touch_timer_ms=300 \
     ro.surface_flinger.set_display_power_timer_ms=1000
 
-# ThermoVue may open the built-in thermal camera (InfiRay 3474:4321) without the
-# per-connection USB dialog (patches/frameworks_base/0002).
+# ThermoVue and LieppOS Thermal (vendor/lieppos/apps/LieppOSThermal) may open the
+# built-in thermal camera (InfiRay 3474:4321) without the per-connection USB
+# dialog (patches/frameworks_base/0002). Both must be system apps.
 PRODUCT_SYSTEM_PROPERTIES += \
-    ro.lieppos.usb_device_allowlist=com.energy.tc2c:3474:4321
+    ro.lieppos.usb_device_allowlist=com.energy.tc2c:3474:4321,com.lieppos.thermal:3474:4321
 
 # Quick Settings tiles: super flashlight (off/lowest/max), red light, blue light (parts/).
 # F1/F2 stay free for apps such as Key Mapper: the F1 key handler only observes
