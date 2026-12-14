@@ -28,7 +28,24 @@ known location (`GeomagneticField`: strength and dip):
 - hub offset called wrong at >= 15 uT or >= 25 deg;
 - written only if both hold and they differ by >= 20 uT;
 - at most once per 30 min, never during a call; nothing at the desk
-  (no offset fits a non-Earth field).
+  (no offset fits a non-Earth field);
+- **only within 40 uT of this phone's confirmed offset** (median of the last
+  8 hub offsets seen clean, <= 8 uT / <= 15 deg; at least 3 needed), see
+  below.
+
+## Incident 2026-12-13 (fixed)
+
+The first version wrote (55.8, -119.9, -3.6) uT around 21:05 while the
+phone's offset is about (-88, -230, -38): a clean Earth-like fit around a
+centre 186 uT away. The phone was unplugged, so this was a magnet moving with
+the phone (mount, case, pocket); the fit described phone + magnet and was
+wrong once the magnet was gone. The hub re-learned a sane offset at 00:11, so
+the compass was wrong for about three hours. The phone's own offset is stable
+(spread ~20 uT over two weeks), so corrections are now limited to 40 uT
+around the confirmed offsets (`Verdict.IMPLAUSIBLE` otherwise, logged). The
+test reproduces the case. Until a build with this rule is installed the guard
+was switched off on the phone (`persist.sys.lieppos.compass_guard=false`);
+set it back to `true` (or clear it) after flashing.
 
 The fix goes through `lieppos-compass.rc`: ArmorParts sets
 `sys.lieppos.mag_cali` / `sys.lieppos.mag_bias` (nT) and
@@ -42,10 +59,12 @@ Log tag: `ArmorCompassGuard`.
 
 ## Verified
 
-- Host: `tests/CompassGuardPolicyTest.java` (17 checks) on real recordings in
+- Host: `tests/CompassGuardPolicyTest.java` (25 checks) on real recordings in
   `tests/compass/`: the bad desk-learned offset is corrected to within 5 uT of
-  the gyro measurement, the good offset is left alone, the desk recording
-  never produces a write, and a synthetic offset is recovered within 1 uT.
+  the gyro measurement, the good offset is left alone and remembered, the desk
+  recording never produces a write, a synthetic offset is recovered within
+  1 uT, nothing is written without a reference, and a magnet moving with the
+  phone (the 12-13 case) is rejected.
 - Hardware: the rc path (write + HAL restart + load) was exercised three times
   with known values and restored.
 

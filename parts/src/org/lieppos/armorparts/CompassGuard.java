@@ -40,6 +40,8 @@ final class CompassGuard {
     private static final String KEY_LAST_FIX = "last_fix_elapsed";
     private static final String KEY_LAT = "lat";
     private static final String KEY_LON = "lon";
+    /** Confirmed hub offsets, "x,y,z;x,y,z;..." in uT (CompassGuardPolicy.reference). */
+    private static final String KEY_CONFIRMED = "confirmed_offsets";
     /** persist.sys.lieppos.compass_guard=false switches the guard off. */
     static final String PROP_ENABLED = "persist.sys.lieppos.compass_guard";
     static final String PROP_CALI = "sys.lieppos.mag_cali";
@@ -174,14 +176,30 @@ final class CompassGuard {
         }
         double strength = model.getFieldStrength() / 1000.0;
         double inclination = model.getInclination();
+        List<double[]> confirmed = loadConfirmed();
         CompassGuardPolicy.Result r = CompassGuardPolicy.evaluate(samples, hubBias, strength,
-                inclination);
+                inclination, CompassGuardPolicy.reference(confirmed));
         switch (r.verdict) {
             case WAIT:
                 return;
             case HUB_OK:
                 okUntil = now + OK_COOLDOWN_MS;
-                end("hub offset ok: " + r.hub);
+                if (CompassGuardPolicy.confirms(r)) {
+                    CompassGuardPolicy.confirm(confirmed, hubBias);
+                    saveConfirmed(confirmed);
+                }
+                end("hub offset ok: " + r.hub + ", " + confirmed.size() + " confirmed");
+                return;
+            case IMPLAUSIBLE:
+                // A clean fit far from this phone's confirmed offset: a magnet moving with
+                // the phone (mount, case). Writing it would be wrong once it is removed.
+                Log.i(TAG, String.format(Locale.ROOT,
+                        "not correcting: fit (%.1f, %.1f, %.1f) uT is not plausible for this "
+                                + "phone (reference %s, %d confirmed); hub %s, fit %s",
+                        r.bias[0], r.bias[1], r.bias[2],
+                        describe(CompassGuardPolicy.reference(confirmed)), confirmed.size(),
+                        r.hub, r.fit));
+                end("implausible fit");
                 return;
             case UNTRUSTED:
                 // This place does not look like Earth's field (desk, steel): start over in
@@ -252,6 +270,36 @@ final class CompassGuard {
             return null;
         }
         return new GeomagneticField((float) lat, (float) lon, 0f, System.currentTimeMillis());
+    }
+
+    private static List<double[]> loadConfirmed() {
+        List<double[]> out = new ArrayList<>();
+        String s = prefs().getString(KEY_CONFIRMED, "");
+        for (String item : s.split(";")) {
+            String[] p = item.split(",");
+            if (p.length != 3) continue;
+            try {
+                out.add(new double[] {Double.parseDouble(p[0]), Double.parseDouble(p[1]),
+                        Double.parseDouble(p[2])});
+            } catch (NumberFormatException ignored) {
+                // Skip a damaged entry.
+            }
+        }
+        return out;
+    }
+
+    private static void saveConfirmed(List<double[]> confirmed) {
+        StringBuilder b = new StringBuilder();
+        for (double[] c : confirmed) {
+            if (b.length() > 0) b.append(';');
+            b.append(String.format(Locale.ROOT, "%.2f,%.2f,%.2f", c[0], c[1], c[2]));
+        }
+        prefs().edit().putString(KEY_CONFIRMED, b.toString()).apply();
+    }
+
+    private static String describe(double[] v) {
+        return v == null ? "none"
+                : String.format(Locale.ROOT, "(%.1f, %.1f, %.1f)", v[0], v[1], v[2]);
     }
 
     private static SharedPreferences prefs() {

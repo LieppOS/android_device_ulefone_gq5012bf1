@@ -34,6 +34,27 @@ final class CompassGuardPolicy {
     static final double HUB_BAD_DIP_ERR_DEG = 25;
     /** Smaller differences are left to the hub's own calibration. */
     static final double MIN_CORRECTION_UT = 20;
+    /**
+     * The phone's own hard-iron offset barely moves (measured spread ~20 uT over two
+     * weeks). A fit farther than this from the offsets confirmed earlier describes a
+     * temporary magnet moving with the phone (mount, case, magnetic plug), not the
+     * phone: writing it made the compass wrong once the magnet was gone (2026-12-13,
+     * fit 186 uT from the confirmed offset).
+     */
+    static final double MAX_FROM_REFERENCE_UT = 40;
+    /** Confirmed offsets needed before any correction is written. */
+    static final int MIN_REFERENCE_COUNT = 3;
+    /** Confirmed offsets kept for the reference. */
+    static final int MAX_REFERENCE_COUNT = 8;
+    /** A hub offset is remembered as confirmed only this close to Earth's field. */
+    static final double CONFIRM_MAX_FIELD_ERR_UT = 8;
+    static final double CONFIRM_MAX_DIP_ERR_DEG = 15;
+
+    /** Whether a HUB_OK result is clean enough to remember the hub offset as confirmed. */
+    static boolean confirms(Result r) {
+        return r.verdict == Verdict.HUB_OK && r.hub.field <= CONFIRM_MAX_FIELD_ERR_UT
+                && r.hub.dip <= CONFIRM_MAX_DIP_ERR_DEG;
+    }
 
     private CompassGuardPolicy() {}
 
@@ -69,6 +90,11 @@ final class CompassGuardPolicy {
         HUB_OK,
         /** The field here does not look like Earth's field (desk, building): do nothing. */
         UNTRUSTED,
+        /**
+         * The hub's offset is wrong and a fit matches Earth's field, but the fit is not
+         * plausible for this phone (no confirmed reference yet, or too far from it).
+         */
+        IMPLAUSIBLE,
         /** The hub's offset is wrong and the own fit is good: write {@link Result#bias}. */
         CORRECT
     }
@@ -121,8 +147,29 @@ final class CompassGuardPolicy {
         return new Errors(median(f), median(d));
     }
 
+    /**
+     * Component-wise median of the confirmed offsets, or null with fewer than
+     * {@link #MIN_REFERENCE_COUNT}.
+     */
+    static double[] reference(List<double[]> confirmed) {
+        if (confirmed == null || confirmed.size() < MIN_REFERENCE_COUNT) return null;
+        double[] r = new double[3];
+        for (int k = 0; k < 3; k++) {
+            double[] c = new double[confirmed.size()];
+            for (int i = 0; i < c.length; i++) c[i] = confirmed.get(i)[k];
+            r[k] = median(c);
+        }
+        return r;
+    }
+
+    /** Adds a confirmed offset, keeping the newest {@link #MAX_REFERENCE_COUNT}. */
+    static void confirm(List<double[]> confirmed, double[] bias) {
+        confirmed.add(bias.clone());
+        while (confirmed.size() > MAX_REFERENCE_COUNT) confirmed.remove(0);
+    }
+
     static Result evaluate(List<Sample> samples, double[] hubBias, double strength,
-            double inclination) {
+            double inclination, double[] reference) {
         if (samples.size() < MIN_SAMPLES || spread(samples) < MIN_SPREAD_UT) {
             return new Result(Verdict.WAIT, null, null, null);
         }
@@ -138,6 +185,9 @@ final class CompassGuardPolicy {
         boolean fitGood = fit.field <= FIT_MAX_FIELD_ERR_UT && fit.dip <= FIT_MAX_DIP_ERR_DEG;
         boolean hubBad = hub.field >= HUB_BAD_FIELD_ERR_UT || hub.dip >= HUB_BAD_DIP_ERR_DEG;
         if (fitGood && hubBad && distance(bias, hubBias) >= MIN_CORRECTION_UT) {
+            if (reference == null || distance(bias, reference) > MAX_FROM_REFERENCE_UT) {
+                return new Result(Verdict.IMPLAUSIBLE, bias, hub, fit);
+            }
             return new Result(Verdict.CORRECT, bias, hub, fit);
         }
         if (!hubBad) return new Result(Verdict.HUB_OK, null, hub, fit);
