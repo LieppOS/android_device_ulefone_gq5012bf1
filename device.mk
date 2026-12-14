@@ -134,7 +134,8 @@ PRODUCT_PACKAGES += \
     LineageSdkOverlayGq5012bf1
 
 # Keep the full refresh range (up to 120 Hz) in battery saver. Needs
-# patches/frameworks_base/0001 (AOSP otherwise always caps rendering at 60 Hz).
+# vendor/lieppos/patches/lineage-24/platform_frameworks_base/0006 (AOSP
+# otherwise always caps rendering at 60 Hz).
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.lieppos.low_power_limits_refresh_rate=false
 
@@ -161,7 +162,8 @@ PRODUCT_PRODUCT_PROPERTIES += \
 
 # ThermoVue and LieppOS Thermal (vendor/lieppos/apps/LieppOSThermal) may open the
 # built-in thermal camera (InfiRay 3474:4321) without the per-connection USB
-# dialog (patches/frameworks_base/0002). Both must be system apps.
+# dialog (vendor/lieppos/patches/lineage-24/platform_frameworks_base/0007).
+# Both must be system apps.
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.lieppos.usb_device_allowlist=com.energy.tc2c:3474:4321,com.lieppos.thermal:3474:4321
 
