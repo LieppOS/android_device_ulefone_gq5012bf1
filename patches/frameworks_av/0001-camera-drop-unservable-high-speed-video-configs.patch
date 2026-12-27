@@ -11,18 +11,22 @@ index cfa8e6d8df..bcbedfdb68 100644
  #include <android-base/logging.h>
  #include <android/content/res/CameraCompatibilityInfo.h>
  #include <cutils/properties.h>
-@@ -1728,6 +1730,76 @@ status_t CameraProviderManager::ProviderInfo::DeviceInfo3::addDynamicDepthTags(
+@@ -1728,6 +1730,80 @@ status_t CameraProviderManager::ProviderInfo::DeviceInfo3::addDynamicDepthTags(
      return OK;
  }
  
 +// Some HALs advertise constrained high-speed video sizes they cannot serve and
 +// abort when such a session is configured (e.g. MediaTek MT6878: 3840x2160 at
 +// 120 fps has no sensor mode). The device lists them in
-+//   ro.vendor.camera.drop_high_speed_video_sizes=<cameraId>:<W>x<H>[,...]
++//   ro.lieppos.camera.drop_high_speed_video_sizes=<cameraId>:<W>x<H>[,...]
++// (system_ext; ro.vendor.camera.drop_high_speed_video_sizes on a built vendor)
 +// and they are removed here, so the framework rejects such sessions instead.
 +status_t CameraProviderManager::ProviderInfo::DeviceInfo3::removeUnservableHighSpeedVideoConfigs() {
-+    const std::string list =
-+            base::GetProperty("ro.vendor.camera.drop_high_speed_video_sizes", "");
++    std::string list =
++            base::GetProperty("ro.lieppos.camera.drop_high_speed_video_sizes", "");
++    if (list.empty()) {
++        list = base::GetProperty("ro.vendor.camera.drop_high_speed_video_sizes", "");
++    }
 +    if (list.empty()) return OK;
 +
 +    std::vector<std::pair<int32_t, int32_t>> drop;

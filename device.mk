@@ -82,8 +82,10 @@ PRODUCT_PACKAGES += \
 # 120 fps) on camera 0 but has no sensor mode for it and aborts when such a
 # session is configured. cameraserver drops these entries
 # (patches/frameworks_av/0001), so the framework rejects such sessions instead.
-PRODUCT_VENDOR_PROPERTIES += \
-    ro.vendor.camera.drop_high_speed_video_sizes=0:3840x2160
+# The vendor partition is the retained stock image, so set the property from
+# system_ext with a matching system_ext SELinux label.
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    ro.lieppos.camera.drop_high_speed_video_sizes=0:3840x2160
 
 # Bluetooth profiles. Since Android 13 the Bluetooth stack only starts the
 # profiles whose bluetooth.profile.*.enabled property is true. Stock sets the
@@ -128,9 +130,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     NfcOverlayGq5012bf1
 
-# Front RGB notification/battery LED (AW2013 via the MediaTek lights HAL)
+# Front RGB notification/battery LED (AW2013 via the MediaTek lights HAL),
+# display cutout/doze overrides, and Lineage SDK values.
 PRODUCT_PACKAGES += \
     FrameworksResOverlayGq5012bf1 \
+    SystemUIOverlayGq5012bf1 \
     LineageSdkOverlayGq5012bf1
 
 # Keep the full refresh range (up to 120 Hz) in battery saver. Needs
@@ -230,6 +234,17 @@ PRODUCT_PACKAGES += \
 # VoNR off. Disabled so Android's per-SIM VoLTE/VoNR switches drive the modem.
 PRODUCT_PRODUCT_PROPERTIES += \
     persist.vendor.mtk_dynamic_ims_switch=0
+
+# Silence mtk_storageproxyd. The stock vendor sets both
+# ro.vendor.mtk_trustonic_tee_support and ..._trustkernel_tee_support, but the
+# kernel only has the TrustKernel TEE (teed, vendor.trustkernel.fs.state=ready).
+# The proxy's Trustonic netlink family never appears, so it retries forever and
+# logs about 5,000 harmless error lines an hour, pushing everything else out of
+# the log buffer. Not stopped: it is a stock vendor service that may also serve
+# the Trusty path (/dev/trusty-ipc-dev0).
+# liblog drops the tag; `setprop log.tag.mtk_storageproxyd V` brings it back.
+PRODUCT_PRODUCT_PROPERTIES += \
+    log.tag.mtk_storageproxyd=SILENT
 
 # Physical Microarray fingerprint HAL. The OEM adapter is selected by the
 # proprietary manifest; its /default extraction fixup and device VINTF must

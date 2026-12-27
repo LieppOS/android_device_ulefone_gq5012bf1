@@ -5,4 +5,18 @@
          (brightness + "timer" trigger for blinking). -->
     <bool name="config_intrusiveNotificationLed">true</bool>
     <bool name="config_multiColorNotificationLed">true</bool>
+
+    <!-- Front camera hole punch, top centre. The stock V15 product RRO
+         reserves a 50 x 110 px box: "M -25,0 L -25,110 L 25,110 L 25,0 Z".
+         The rebuilt product does not include that stock RRO, so restore the
+         box here and describe the punch as a 50 px circle so cutout-aware UI
+         can follow it. -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,30 A 25,25 0 1,0 0,80 A 25,25 0 1,0 0,30 Z</string>
+    <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M -25,0 L -25,110 L 25,110 L 25,0 Z</string>
+    <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
+
+    <!-- The stock vendor FrameworkResOverlay points doze at Ulefone's own
+         com.yft.aod.YftDreamService, which our SystemUI does not have, so
+         always-on display never starts. Use SystemUI's doze service. -->
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
 </resources>
