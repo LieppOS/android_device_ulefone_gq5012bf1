@@ -1,0 +1,105 @@
+--- a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
++++ b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+@@ -41,6 +41,7 @@
+ import androidx.camera.camera2.interop.ExperimentalCamera2Interop
+ import androidx.camera.core.AspectRatio
+ import androidx.camera.core.ExperimentalZeroShutterLag
++import androidx.camera.core.FocusMeteringAction
+ import androidx.camera.core.ImageCapture
+ import androidx.camera.core.MirrorMode
+ import androidx.camera.core.resolutionselector.AspectRatioStrategy
+@@ -141,6 +142,7 @@
+ import java.io.ByteArrayInputStream
+ import java.io.FileNotFoundException
+ import java.io.InputStream
++import java.util.concurrent.TimeUnit
+ import kotlin.math.abs
+ import kotlin.reflect.safeCast
+ import androidx.camera.core.CameraState as CameraXCameraState
+@@ -205,6 +207,7 @@
+     private val isGoogleLensAvailable by lazy { GoogleLensUtils.isGoogleLensAvailable(this) }
+ 
+     private var viewFinderTouchEvent: MotionEvent? = null
++    private var f2CapturePending = false
+     private val gestureDetector by lazy {
+         GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+             override fun onSingleTapUp(e: MotionEvent): Boolean {
+@@ -643,14 +646,16 @@
+         super.onDestroy()
+     }
+ 
+-    override fun onKeyDown(keyCode: Int, event: KeyEvent?) = when (capturePreviewLayout.isVisible) {
+-        true -> super.onKeyDown(keyCode, event)
+-        false -> handleHardwareKeyDown(keyCode, event) ?: super.onKeyDown(keyCode, event)
++    override fun onKeyDown(keyCode: Int, event: KeyEvent?) = when {
++        capturePreviewLayout.isVisible -> super.onKeyDown(keyCode, event)
++        keyCode == KeyEvent.KEYCODE_F2 -> handleF2KeyDown(event)
++        else -> handleHardwareKeyDown(keyCode, event) ?: super.onKeyDown(keyCode, event)
+     }
+ 
+-    override fun onKeyUp(keyCode: Int, event: KeyEvent?) = when (capturePreviewLayout.isVisible) {
+-        true -> super.onKeyUp(keyCode, event)
+-        false -> handleHardwareKeyUp(keyCode, event) ?: super.onKeyUp(keyCode, event)
++    override fun onKeyUp(keyCode: Int, event: KeyEvent?) = when {
++        capturePreviewLayout.isVisible -> super.onKeyUp(keyCode, event)
++        keyCode == KeyEvent.KEYCODE_F2 -> true
++        else -> handleHardwareKeyUp(keyCode, event) ?: super.onKeyUp(keyCode, event)
+     }
+ 
+     /**
+@@ -1965,6 +1970,55 @@
+         }
+     }
+ 
++    private fun handleF2KeyDown(event: KeyEvent?): Boolean {
++        if (event?.repeatCount == 0) {
++            focusAndTakePhotoWithF2()
++        }
++        return true
++    }
++
++    /** F2 acts as a shutter: focus at the centre, then take a photo. */
++    private fun focusAndTakePhotoWithF2() {
++        if (f2CapturePending ||
++            viewModel.cameraMode.value != CameraMode.PHOTO ||
++            viewModel.cameraState.value != CameraState.IDLE ||
++            !viewModel.isShutterButtonEnabled.value
++        ) {
++            return
++        }
++
++        f2CapturePending = true
++        lifecycleScope.launch {
++            try {
++                val cameraControl = viewModel.cameraController.cameraControl
++                val width = viewFinder.width
++                val height = viewFinder.height
++                if (cameraControl != null && width > 0 && height > 0) {
++                    val point = viewFinder.meteringPointFactory.createPoint(
++                        width / 2f, height / 2f
++                    )
++                    val action = FocusMeteringAction.Builder(point)
++                        .setAutoCancelDuration(1, TimeUnit.SECONDS)
++                        .build()
++                    try {
++                        cameraControl.startFocusAndMetering(action).await()
++                    } catch (e: Exception) {
++                        Log.w(LOG_TAG, "F2 focus failed", e)
++                    }
++                }
++                if (!isFinishing && !isDestroyed &&
++                    viewModel.cameraMode.value == CameraMode.PHOTO &&
++                    viewModel.cameraState.value == CameraState.IDLE &&
++                    viewModel.isShutterButtonEnabled.value
++                ) {
++                    shutterButton.performClick()
++                }
++            } finally {
++                f2CapturePending = false
++            }
++        }
++    }
++
+     private fun handleHardwareKeyDown(
+         keyCode: Int, event: KeyEvent?
+     ) = HardwareKey.match(keyCode)?.let { (hardwareKey, tempIncrease) ->
